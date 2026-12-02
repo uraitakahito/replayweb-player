@@ -39,6 +39,12 @@ allowBuilds:
 #     後)。lockfile の側は 2.5.4 で 5.12.0 に解決されるので、上げる PR でこの行を消す。配る物まで
 #     直ったかは、上げた版の上流の yarn.lock の fast-xml-parser が 5.12.0 以上かで見る。
 #
+#     GHSA-gh4j-gqv2-49f6 (XMLBuilder がコメントと CDATA の終端をエスケープしない) は、勧告が
+#     2026-11-18 に 4.5.7 で直ると改められ、lockfile の 4.5.7 には当たらないので除外から消した
+#     (CAPTURE-484)。配っている sw.js の 4.5.5 はまだ範囲の中だが、脆弱な分岐は `commentPropName`
+#     か `cdataPropName` を設定したときだけで、wabac の xmlOpts はどちらも設定しない (sw.js の中でも
+#     `cdataPropName:!1`)。replaywebpage を上げるときに、配る物も一緒に直る。
+#
 #   GHSA-7cfw-w2rf-f3jc — fast-xml-parser <=5.12.0 の XMLValidator の属性の読み取りが、`=` の前の
 #     空白を何度も読み直して CPU を O(n²) 使う (moderate)。GHSA-474x-hrwr-fgx4 と同じ
 #     replaywebpage → @webrecorder/wabac → fast-xml-parser の経路で入っている (CAPTURE-484)。
