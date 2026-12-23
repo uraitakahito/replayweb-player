@@ -96,7 +96,8 @@ overrides:
 #
 #     外す条件: replaywebpage が、parse5 8.1.1 以上の wabac を束ねた版を出し、それに上げたとき。確かめる
 #     命令は `gh api 'repos/webrecorder/replayweb.page/contents/yarn.lock?ref=v<版>' --jq .content | base64 -d
-#     | grep -A1 '^"parse5@npm:'` (parse5 の ^7 の行が 8.1.1 以上を指すか、^8 の行だけになっているか)。
+#     | grep -A1 '^"parse5@npm:'` (wabac が引く parse5 の行 (今は "parse5@npm:^7.0.0") が 8.1.1 以上を指すか。
+#     5 系・6 系の行は勧告の範囲の外なので見なくてよい)。
 #     上げる PR でこの行を消す。
 auditConfig:
   ignoreGhsas:
