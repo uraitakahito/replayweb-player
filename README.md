@@ -17,6 +17,12 @@ ReplayWeb.page as it is, and
 ReplayWeb.page that also shows what a BrowserHive WACZ adds. The two share
 this server's code and the same upstream versions.
 
+One difference is easy to take for a missing record: since ReplayWeb.page 2.5.1
+(wombat 3.10.8), a page that loads parts with a synchronous `XMLHttpRequest`
+(jQuery's `async: false`, for example) can replay here without those parts.
+capture-player patches this and shows them
+([What it changes](https://uraitakahito.github.io/capture-player/what-it-changes/#parts-a-page-loads-with-a-sync-xhr)).
+
 ## Why not just use replayweb.page
 
 Three reasons, in increasing order of importance:
