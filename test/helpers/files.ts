@@ -24,9 +24,9 @@ export const STATIC_CONTENT = {
   "ui.js": "console.log('ui — ▲');\n",
   // Service Worker は 1 MB を超える (CI が image で大きさを見る)。全体を返すかを見るので大きくする
   "sw.js": `// sw\n${"self.x = 1;\n".repeat(150_000)}`,
-  __version: '{"version":"v9.9.9","revision":"abc1234","replaywebpage":"2.5.0"}\n',
+  __version: '{"version":"v9.9.9","revision":"abc1234","replaywebpage":"2.5.8"}\n',
   "SOURCE.txt":
-    "replaywebpage 2.5.0\nlicense: AGPL-3.0-or-later\nsource: https://github.com/webrecorder/replayweb.page\n",
+    "replaywebpage 2.5.8\nlicense: AGPL-3.0-or-later\nsource: https://github.com/webrecorder/replayweb.page\n",
   "LICENSE-replaywebpage": "GNU AFFERO GENERAL PUBLIC LICENSE\nVersion 3\n",
 } as const;
 
