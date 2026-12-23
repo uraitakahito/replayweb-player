@@ -2,7 +2,7 @@
 
 クロール 1 本を、[ReplayWeb.page](https://replayweb.page/)（ブラウザで動く WACZ のビューア）で 1 つの
 アーカイブとして開くための置き方と、replayweb-player（この repo）がそれに答える約束。合本は `replay.json` と `pages.json`
-の組で、WACZ（Web Archive Collection Zipped。撮った頁の通信を詰めた zip）と同じ保管庫に置く。
+の組で、WACZ（Web Archive Collection Zipped。撮ったページの通信を詰めた zip）と同じ保管庫に置く。
 
 - 書くのは [capture-ledger](https://github.com/uraitakahito/capture-ledger)（クロールの記録。クロールの段ごとに
   新しい版を書く）。
@@ -86,16 +86,16 @@ ReplayWeb.page の `?source=` に渡す物。
 }
 ```
 
-| 欄                 | 中身                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                             |
-| ------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `resources[].name` | WACZ の鍵の最後の区切り（ファイル名）。クロールの中で一意。`/` を含めない。`pages.json` と `initialPages` の `filename` はこの名を指す                                                                                                                                                                                                                                                                                                                                                                           |
-| `resources[].path` | `/wacz/` ＋ WACZ の鍵。鍵は区切りごとに百分率の符号にする（下の「`/wacz/` の鍵の綴り」）。origin の根からの path                                                                                                                                                                                                                                                                                                                                                                                                 |
-| `resources[].hash` | `sha256:` ＋ WACZ のファイル全体の sha256（16 進の小文字）。ReplayWeb.page は照らさない（呼び分けの名前に使う）。証拠のために載せる                                                                                                                                                                                                                                                                                                                                                                              |
-| `resources` の並び | **起点の頁の WACZ を先頭に**、続けて深さ・撮った時刻の順。ただし ReplayWeb.page（wabac.js 2.27）は、頁の問い（`pagesQueryUrl`）を使わない要求（頁の中で見つからない物・`<frame>` の中の遷移など）では、要求が名指す WACZ のクロールに起点の頁（`isSeed`）が在ればその WACZ を、無ければ一覧の先頭 3 本だけを探す。その 3 本はこの並びではなく WACZ の名前（`name`）の順で選ばれる（2.5.0 で確かめ、2026-11-14 に capture-player の見本でも確かめた。wabac.js の `src/wacz/multiwacz.ts` の `getWACZFilesToTry`） |
-| `pagesQueryUrl`    | `/q/` ＋ `<置き場>` ＋ `/pages`（末尾の `/` は無し）                                                                                                                                                                                                                                                                                                                                                                                                                                                             |
-| `initialPages`     | 一覧の 1 ページ目。`pages.json` の行を、問い無しの `/q/` と同じ並び（深さ → 時刻 → `id`）で先頭から 25 行まで。写しの行（BrowserHive WACZ の DOM の写しの行。`url` が `urn:browserhive:snapshot:…`）も入れる。`isSeed` は深さ 0 の頁の行で true（写しの行も、同じ頁の文書の行と同じ）。写しの行は `keys` が空で `?url=` では当たらないが、一覧から押すと ReplayWeb.page が行の `filename` から waczhash を付け、その WACZ を名指して開く                                                                         |
-| `totalPages`       | `pages.json` の `pages` の数                                                                                                                                                                                                                                                                                                                                                                                                                                                                                     |
-| `replayBundle`     | capture-ledger の記録。ReplayWeb.page も replayweb-player も読まない（知らない欄は読み飛ばす）。ほかの欄の名前とぶつけない。欄の意味は capture-ledger の docs                                                                                                                                                                                                                                                                                                                                                    |
+| 欄                 | 中身                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                             |
+| ------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `resources[].name` | WACZ の鍵の最後の区切り（ファイル名）。クロールの中で一意。`/` を含めない。`pages.json` と `initialPages` の `filename` はこの名を指す                                                                                                                                                                                                                                                                                                                                                                                           |
+| `resources[].path` | `/wacz/` ＋ WACZ の鍵。鍵は区切りごとに百分率の符号にする（下の「`/wacz/` の鍵の綴り」）。origin の根からの path                                                                                                                                                                                                                                                                                                                                                                                                                 |
+| `resources[].hash` | `sha256:` ＋ WACZ のファイル全体の sha256（16 進の小文字）。ReplayWeb.page は照らさない（呼び分けの名前に使う）。証拠のために載せる                                                                                                                                                                                                                                                                                                                                                                                              |
+| `resources` の並び | **起点のページの WACZ を先頭に**、続けて深さ・撮った時刻の順。ただし ReplayWeb.page（wabac.js 2.27）は、ページの問い（`pagesQueryUrl`）を使わない要求（ページの中で見つからない物・`<frame>` の中の遷移など）では、要求が名指す WACZ のクロールに起点のページ（`isSeed`）が在ればその WACZ を、無ければ一覧の先頭 3 本だけを探す。その 3 本はこの並びではなく WACZ の名前（`name`）の順で選ばれる（2.5.0 で確かめ、2026-11-14 に capture-player の見本でも確かめた。wabac.js の `src/wacz/multiwacz.ts` の `getWACZFilesToTry`） |
+| `pagesQueryUrl`    | `/q/` ＋ `<置き場>` ＋ `/pages`（末尾の `/` は無し）                                                                                                                                                                                                                                                                                                                                                                                                                                                                             |
+| `initialPages`     | 一覧の 1 ページ目。`pages.json` の行を、問い無しの `/q/` と同じ並び（深さ → 時刻 → `id`）で先頭から 25 行まで。写しの行（BrowserHive WACZ の DOM の写しの行。`url` が `urn:browserhive:snapshot:…`）も入れる。`isSeed` は深さ 0 のページの行で true（写しの行も、同じページの文書の行と同じ）。写しの行は `keys` が空で `?url=` では当たらないが、一覧から押すと ReplayWeb.page が行の `filename` から waczhash を付け、その WACZ を名指して開く                                                                                 |
+| `totalPages`       | `pages.json` の `pages` の数                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                     |
+| `replayBundle`     | capture-ledger の記録。ReplayWeb.page も replayweb-player も読まない（知らない欄は読み飛ばす）。ほかの欄の名前とぶつけない。欄の意味は capture-ledger の docs                                                                                                                                                                                                                                                                                                                                                                    |
 
 ## pages.json
 
@@ -134,12 +134,12 @@ replayweb-player だけが読む。
 - `version` は `1`。ほかの版は読まない（`/q/` が 502 で答える）。
 - 1 行 = WACZ の `pages/pages.jsonl` の 1 行（先頭の `{"format":…}` の行は除く）。`url`・`ts`・`title`・
   `stage` はそのまま写す（無ければ `null`）。`filename` は `resources[].name`。`depth` はクロールの段の深さ。
-- `id` もそのまま写す。ただし行に無ければ、書き手（capture-ledger）が `<filename>#<pages.jsonl の中で何番目の頁の行か（0 から）>`
+- `id` もそのまま写す。ただし行に無ければ、書き手（capture-ledger）が `<filename>#<pages.jsonl の中で何番目のページの行か（0 から）>`
   を振る。`id` は必ず文字列で、合本の中で一意（`initialPages` の `id` も同じ）。
 - 要る欄は `id`・`url`・`filename`（文字列）と `keys`（文字列の配列）。`ts`・`title`・`stage` は文字列か `null`、
   `depth` は数か `null`。形が違えば `/q/` は 502 で答える。
 - `keys` は文書の行（`stage` が無い行）だけに入れる。頼んだ URL と、
-  [BrowserHive](https://github.com/uraitakahito/browserhive)（頁を撮って WACZ にする server）の答えの `document.url`
+  [BrowserHive](https://github.com/uraitakahito/browserhive)（ページを撮って WACZ にする server）の答えの `document.url`
   （リダイレクトの後。在れば）を、下の正規化に通した物。重複は 1 つに。写しの行は空（`?url=` では当たらない。
   写しの行を開く道は、`initialPages` か `?search=`・問い無しの答えの行の `filename`）。
 - 行の並びに約束は無い（server が自分で並べる）。
@@ -156,7 +156,7 @@ const canonicalUrl = (raw: string): string | null => {
 ```
 
 WHATWG の URL として読み、scheme が http か https でなければ `null`。fragment を外して直列化する。
-capture-ledger の `parseHttpUrl` と同じ式で、ReplayWeb.page が頁の問いに入れる URL（`new URL(u)` の
+capture-ledger の `parseHttpUrl` と同じ式で、ReplayWeb.page がページの問いに入れる URL（`new URL(u)` の
 fragment を外した `href`）とも同じになる。例は [`test/vectors/canonical-url.json`](../test/vectors/canonical-url.json)。
 
 ## 外す WACZ
@@ -228,7 +228,7 @@ server は保管庫の `<置き場>/pages.json`（`S3_BUCKET_URL` ＋ `/` ＋ `<
 
 ### なぜこの並びか
 
-ReplayWeb.page（wabac.js 2.27）は、頁を開くとき `?url=<頁の URL>&pageSize=25` で問い、`items` を先頭から読んで、
+ReplayWeb.page（wabac.js 2.27）は、ページを開くとき `?url=<ページの URL>&pageSize=25` で問い、`items` を先頭から読んで、
 **`url` が問いの URL で始まらない行で読むのを止める**。当たった行の `filename` の WACZ だけを試す。
 
 - 外れた行が先に来ると、後ろの当たりは読まれない。だから `?url=` は同じ行を先に、前方一致の行を後に返す。
