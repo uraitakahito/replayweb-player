@@ -1,11 +1,17 @@
 # Known-vulnerability gate for pnpm-lock.yaml. Advisories this repository cannot
 # fix and that do not reach what it serves are skipped in pnpm-workspace.yaml under
 # auditConfig.ignoreGhsas, each next to why it cannot be fixed, why it does not
-# reach, and when to remove it. One entry, GHSA-wp8c-jm64-5g84 (parse5 inside the
-# served sw.js), does reach what it serves: the Product Manager accepted it on
-# 2026-12-23 as an exception to this rule; see its note. Keeping the exceptions
-# there rather than in a flag here means a local `pnpm audit` gives the same answer
-# as this job.
+# reach, and when to remove it. One entry, GHSA-wp8c-jm64-5g84, is for code that is
+# inside the served sw.js (parse5): the Product Manager accepted it on 2026-12-23 as
+# an exception to this rule. The input that triggers it was later found not to reach
+# parse5 there; see its note. Keeping the exceptions there rather than in a flag here
+# means a local `pnpm audit` gives the same answer as this job.
+#
+# Dependabot security updates are turned off for this repository (2026-12-24): they
+# never opened a pull request here, and all 18 runs since August failed
+# (every log still kept says `security_update_not_possible`: Dependabot could not
+# move the package to a fixed version). This job is what turns red for a new
+# advisory, and the fix is made by hand. Dependabot alerts stay on.
 #
 # Advisories are published independently of our pull requests, so this also runs
 # every day (21:17 UTC). `schedule` and `workflow_dispatch` run the copy of this
