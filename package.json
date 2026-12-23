@@ -42,7 +42,7 @@
     "check": "pnpm run typecheck && pnpm run lint && pnpm run format:check && pnpm test && pnpm run build"
   },
   "dependencies": {
-    "replaywebpage": "2.5.0"
+    "replaywebpage": "2.5.8"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",

@@ -2,7 +2,7 @@
  * 合本の pages.json (形 v1) を読み、ページの問いに答える。I/O を持たない部分。
  * 形と問いの約束は docs/replay-bundle.md。
  *
- * ReplayWeb.page (wabac.js 2.27 の src/wacz/multiwacz.ts) がこの答えをどう読むか:
+ * ReplayWeb.page (wabac.js 2.28 の src/wacz/multiwacz.ts) がこの答えをどう読むか:
  *
  * - ページを開くとき `?url=<ページの URL>&pageSize=25` で問い、items を先頭から読んで、`url` が問いの URL で
  *   始まらない行で読むのを止める。当たった行の `filename` の WACZ だけを試す。
