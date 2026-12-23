@@ -16,8 +16,20 @@
 allowBuilds:
   "@fortawesome/fontawesome-free": false
 
+# 親の範囲を越えて上げる依存。1 件ごとに、なぜ越えるかと、外す条件を書く。
+overrides:
+  # semver: GHSA-rfgr-cjwv-66j6 (moderate。範囲の読み取りの ReDoS) は 7.8.6 で直る。replaywebpage 2.5.0 の
+  # electron-updater 6.8.9 が semver を ~7.7.3 に留め、7.7 系に直った版は無い (最新の electron-updater 6.8.11
+  # も ~7.7.3)。electron-updater は replaywebpage の Electron の版の物で、image にも server にも入らない
+  # (Dockerfile が写すのは index.html・ui.js・sw.js・LICENSE だけ)。lockfile の上で 7.8 系に上げる (t-uray)。
+  # 外す条件: electron-updater が semver を ^7.8.6 (か 7.8 系を含む範囲) で要求する版を出し、replaywebpage が
+  # それを求めるようになったとき (`npm view electron-updater dependencies.semver`)。
+  "electron-updater>semver": "^7.8.6"
+
 # pnpm audit が見逃してよい勧告。この repo では直せず、届きもしないものだけを置く。
 # **足すなら、なぜ・いつ外すかを一緒に書くこと。**
+# (例外: GHSA-wp8c-jm64-5g84 は「届きもしない」に当たらない。Product Manager が 2026-12-23 に、
+#  この決まりの外の除外として決めた。下の注記)
 #
 #   GHSA-474x-hrwr-fgx4 — fast-xml-parser <=5.11.2 の stopNodes の読み直しで、CPU を O(n²) 使う
 #     (low)。lockfile では replaywebpage 2.5.0 → @webrecorder/wabac 2.27.2 → fast-xml-parser 4.5.7
@@ -64,10 +76,33 @@ allowBuilds:
 #     ^2.28.1 を求め、wabac 2.28.1 は fast-xml-parser ^5.12.0 を求めるので、lockfile の側は 5.12.1
 #     以上に解決される。上げる PR でこの行を消す。配る物まで直ったかは、上げた版の上流の yarn.lock
 #     の fast-xml-parser が 5.12.1 以上かで見る。
+#
+#   GHSA-wp8c-jm64-5g84 — parse5 7.0.0 以上 8.1.1 未満の Preprocessor#_processSurrogate が、low surrogate が
+#     2 つ続く入力 (U+DC00 U+DC00 など) を範囲の外の code point 0x110000 に読み、parse・parseFragment と
+#     streaming の parser から RangeError を投げる (high)。lockfile では replaywebpage 2.5.0 →
+#     @webrecorder/wabac 2.27.2 → parse5-html-rewriting-stream 7.1.0・parse5-sax-parser 7.0.0 → parse5 7.3.0
+#     の経路で入っている。配っている sw.js は、上流 (replayweb.page v2.5.0) の yarn.lock が固定した
+#     wabac.js 2.27.1・parse5 7.1.2 で build されている。
+#
+#     **これは決まりの外の除外。届かない勧告ではない。** wabac は再生の時、撮った頁の HTML を service
+#     worker の中で parse5 (parse5-html-rewriting-stream) で書き換える (src/rewrite/html.ts)。撮った頁に
+#     U+DC00 U+DC00 が在れば、その書き換えで RangeError が投げられうる (落ちた後に再生がどう見えるかは
+#     確かめていない)。直る道が無く、audit を赤のままにすると他の勧告が見えなくなるので、Product Manager
+#     が 2026-12-23 に除外と決めた (t-uray)。
+#
+#     直せない理由: 修正は 8.1.1 からで、7 系には来ていない。wabac の最新 2.29.0 も
+#     parse5-html-rewriting-stream ^7.0.0 (parse5 ^7) を求める。override で lockfile の parse5 を 8 系に
+#     しても、image が配るのは tarball に焼き込まれた sw.js (parse5 7.1.2) で、**配る物は変わらない**。
+#
+#     外す条件: replaywebpage が、parse5 8.1.1 以上の wabac を束ねた版を出し、それに上げたとき。確かめる
+#     命令は `gh api 'repos/webrecorder/replayweb.page/contents/yarn.lock?ref=v<版>' --jq .content | base64 -d
+#     | grep -A1 '^"parse5@npm:'` (parse5 の ^7 の行が 8.1.1 以上を指すか、^8 の行だけになっているか)。
+#     上げる PR でこの行を消す。
 auditConfig:
   ignoreGhsas:
     - GHSA-474x-hrwr-fgx4
     - GHSA-7cfw-w2rf-f3jc
+    - GHSA-wp8c-jm64-5g84
 
 # 公開から 72 時間 (4320 分) を過ぎた版だけを入れる。pnpm 11 の既定は 1440 (24 時間)
 # で、既定のままだと若い版を minimumReleaseAgeExclude に自動で足して install を通して
