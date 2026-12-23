@@ -40,8 +40,8 @@ overrides:
 #     直せない理由: 修正は 5.12.0 からで、4 系には来ていない。image が配るのは tarball に焼き込まれた
 #     sw.js (wabac.js 2.27.1・fast-xml-parser 4.5.5) で (Dockerfile)、lockfile の fast-xml-parser は
 #     image に入らない。override や lockfile の更新で 5 系に進めても**配る物は変わらず**、緑になるのは
-#     lockfile の上だけになる。最新の replaywebpage 2.5.4 も fast-xml-parser 5.11.2 で build
-#     されている (2026-11-12 に上流の yarn.lock で確かめた)。
+#     lockfile の上だけになる。replaywebpage 2.5.4 が配る sw.js も fast-xml-parser 5.7.0 で
+#     build されている (その wabac.js v2.27.4 の側の yarn.lock で確かめた)。
 #
 #     届かない理由: 脆弱な readStopNodeData() に入るのは、stopNodes を設定したときだけ。wabac が
 #     XMLParser を使うのは DASH manifest の書き換え (src/rewrite/rewriteVideo.ts) の 1 箇所で、
