@@ -1,8 +1,11 @@
 # Known-vulnerability gate for pnpm-lock.yaml. Advisories this repository cannot
 # fix and that do not reach what it serves are skipped in pnpm-workspace.yaml under
 # auditConfig.ignoreGhsas, each next to why it cannot be fixed, why it does not
-# reach, and when to remove it. Keeping the exceptions there rather than in a flag
-# here means a local `pnpm audit` gives the same answer as this job.
+# reach, and when to remove it. One entry, GHSA-wp8c-jm64-5g84 (parse5 inside the
+# served sw.js), does reach what it serves: the Product Manager accepted it on
+# 2026-12-23 as an exception to this rule; see its note. Keeping the exceptions
+# there rather than in a flag here means a local `pnpm audit` gives the same answer
+# as this job.
 #
 # Advisories are published independently of our pull requests, so this also runs
 # every day (21:17 UTC). `schedule` and `workflow_dispatch` run the copy of this
