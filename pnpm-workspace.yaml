@@ -28,20 +28,20 @@ overrides:
 
 # pnpm audit が見逃してよい勧告。この repo では直せず、届きもしないものだけを置く。
 # **足すなら、なぜ・いつ外すかを一緒に書くこと。**
-# (例外: GHSA-wp8c-jm64-5g84 は「届きもしない」に当たらない。Product Manager が 2026-12-23 に、
-#  この決まりの外の除外として決めた。下の注記)
+# (GHSA-wp8c-jm64-5g84 は、当たる code が配る sw.js に入っているので、Product Manager が 2026-12-23 に
+#  この決まりの外の例外として除外を決めた。その後、勧告の引き金の字は届かないと確かめた。下の注記)
 #
 #   GHSA-474x-hrwr-fgx4 — fast-xml-parser <=5.11.2 の stopNodes の読み直しで、CPU を O(n²) 使う
 #     (low)。lockfile では replaywebpage 2.5.0 → @webrecorder/wabac 2.27.2 → fast-xml-parser 4.5.7
-#     の経路で入っている。配っている sw.js はこれとは別に、上流 (replayweb.page v2.5.0) の yarn.lock
-#     が固定した wabac.js 2.27.1・fast-xml-parser 4.5.5 で build されている (sw.js の先頭の
-#     `wabac.js 2.27.1`)。
+#     の経路で入っている。配っている sw.js はこれとは別に、npm の wabac.js 2.27.1 の dist/sw.js を縮めた
+#     物で (sw.js の先頭の `wabac.js 2.27.1`)、その依存の版は wabac.js の側の yarn.lock が決める
+#     (v2.27.1 では fast-xml-parser 4.5.5)。
 #
 #     直せない理由: 修正は 5.12.0 からで、4 系には来ていない。image が配るのは tarball に焼き込まれた
 #     sw.js (wabac.js 2.27.1・fast-xml-parser 4.5.5) で (Dockerfile)、lockfile の fast-xml-parser は
 #     image に入らない。override や lockfile の更新で 5 系に進めても**配る物は変わらず**、緑になるのは
-#     lockfile の上だけになる。最新の replaywebpage 2.5.4 も fast-xml-parser 5.11.2 で build
-#     されている (2026-11-12 に上流の yarn.lock で確かめた)。
+#     lockfile の上だけになる。replaywebpage 2.5.4 が配る sw.js も fast-xml-parser 5.7.0 で
+#     build されている (その wabac.js v2.27.4 の側の yarn.lock で確かめた)。
 #
 #     届かない理由: 脆弱な readStopNodeData() に入るのは、stopNodes を設定したときだけ。wabac が
 #     XMLParser を使うのは DASH manifest の書き換え (src/rewrite/rewriteVideo.ts) の 1 箇所で、
@@ -49,7 +49,8 @@ overrides:
 #
 #     外す条件: replaywebpage を上げるとき (capture-player と同じ版にそろえて上げる。CAPTURE-102 の
 #     後)。lockfile の側は 2.5.4 で 5.12.0 に解決されるので、上げる PR でこの行を消す。配る物まで
-#     直ったかは、上げた版の上流の yarn.lock の fast-xml-parser が 5.12.0 以上かで見る。
+#     直ったかは、上げた版の wabac.js の側の yarn.lock の fast-xml-parser が 5.12.0 以上かで見る
+#     (命令は GHSA-wp8c-jm64-5g84 の「外す条件」と同じで、名を fast-xml-parser に替える)。
 #
 #     GHSA-gh4j-gqv2-49f6 (XMLBuilder がコメントと CDATA の終端をエスケープしない) は、勧告が
 #     2026-11-18 に 4.5.7 で直ると改められ、lockfile の 4.5.7 には当たらないので除外から消した
@@ -74,30 +75,36 @@ overrides:
 #
 #     外す条件: GHSA-474x-hrwr-fgx4 と同じく replaywebpage を上げるとき。最新の 2.5.6 は wabac
 #     ^2.28.1 を求め、wabac 2.28.1 は fast-xml-parser ^5.12.0 を求めるので、lockfile の側は 5.12.1
-#     以上に解決される。上げる PR でこの行を消す。配る物まで直ったかは、上げた版の上流の yarn.lock
-#     の fast-xml-parser が 5.12.1 以上かで見る。
+#     以上に解決される。上げる PR でこの行を消す。配る物まで直ったかは、上げた版の wabac.js の側の
+#     yarn.lock の fast-xml-parser が 5.12.1 以上かで見る (命令は GHSA-wp8c-jm64-5g84 の「外す条件」と同じ)。
 #
 #   GHSA-wp8c-jm64-5g84 — parse5 7.0.0 以上 8.1.1 未満の Preprocessor#_processSurrogate が、low surrogate が
 #     2 つ続く入力 (U+DC00 U+DC00 など) を範囲の外の code point 0x110000 に読み、parse・parseFragment と
 #     streaming の parser から RangeError を投げる (high)。lockfile では replaywebpage 2.5.0 →
 #     @webrecorder/wabac 2.27.2 → parse5-html-rewriting-stream 7.1.0・parse5-sax-parser 7.0.0 → parse5 7.3.0
-#     の経路で入っている。配っている sw.js は、上流 (replayweb.page v2.5.0) の yarn.lock が固定した
-#     wabac.js 2.27.1・parse5 7.1.2 で build されている。
+#     の経路で入っている。配っている sw.js は、npm の wabac.js 2.27.1 の dist/sw.js を縮めた物で、その
+#     依存の版は wabac.js の側の yarn.lock が決める (v2.27.1 では parse5 7.1.2)。
 #
-#     **これは決まりの外の除外。届かない勧告ではない。** wabac は再生の時、撮ったページの HTML を service
-#     worker の中で parse5 (parse5-html-rewriting-stream) で書き換える (src/rewrite/html.ts)。撮ったページに
-#     U+DC00 U+DC00 が在れば、その書き換えで RangeError が投げられうる (落ちた後に再生がどう見えるかは
-#     確かめていない)。直る道が無く、audit を赤のままにすると他の勧告が見えなくなるので、Product Manager
-#     が 2026-12-23 に除外と決めた (t-uray)。
+#     **当たる code は、配る sw.js に入っていて、再生の時に動く。** wabac は、撮ったページの HTML を service
+#     worker の中で parse5 (parse5-html-rewriting-stream) で書き換える (src/rewrite/html.ts)。直る道が無く、
+#     audit を赤のままにすると他の勧告が見えなくなるので、Product Manager が 2026-12-23 に、決まりの外の
+#     例外として除外を決めた (t-uray)。
+#
+#     **引き金の字は、parse5 に届かない** (除外を決めた後に確かめた。2026-12-24)。wabac が parse5 に字を渡すのは
+#     src/rewrite/html.ts と src/extract.ts の 2 か所で、どちらも、記録の bytes を TextDecoder (UTF-8) か、1 byte
+#     ずつの latin1 で字に戻してから渡す。どちらの戻し方も、対にならない surrogate を作らない (UTF-8 として
+#     正しくない bytes は U+FFFD になる)。上流の wabac.js 2.27.1 と 2.28.3 の src で読んだ。同じ戻し方を、
+#     capture-player が試験で固定している (upstream/wabac.js/test/capturePlayerParse5.ts。UTF-8・latin1・UTF-16 の文書と、文字参照)。
 #
 #     直せない理由: 修正は 8.1.1 からで、7 系には来ていない。wabac の最新 2.29.0 も
 #     parse5-html-rewriting-stream ^7.0.0 (parse5 ^7) を求める。override で lockfile の parse5 を 8 系に
 #     しても、image が配るのは tarball に焼き込まれた sw.js (parse5 7.1.2) で、**配る物は変わらない**。
 #
 #     外す条件: replaywebpage が、parse5 8.1.1 以上の wabac を束ねた版を出し、それに上げたとき。確かめる
-#     命令は `gh api 'repos/webrecorder/replayweb.page/contents/yarn.lock?ref=v<版>' --jq .content | base64 -d
-#     | grep -A1 '^"parse5@npm:'` (wabac が引く parse5 の行 (今は "parse5@npm:^7.0.0") が 8.1.1 以上を指すか。
-#     5 系・6 系の行は勧告の範囲の外なので見なくてよい)。
+#     命令は `gh api 'repos/webrecorder/wabac.js/contents/yarn.lock?ref=v<wabac の版>' --jq .content | base64 -d
+#     | grep -A1 '^"parse5@npm:'` (8.1.1 以上を指すか。今の v2.27.1 では 7.1.2)。wabac の版は、sw.js の先頭の
+#     `wabac.js <版>` で見る。replayweb.page の側の yarn.lock は見ない: 配る sw.js の依存には効かず、版が
+#     wabac.js の側と違うことがある (v2.5.8 の fast-xml-parser は 5.12.1、wabac.js v2.28.3 の側は 5.12.0)。
 #     上げる PR でこの行を消す。
 auditConfig:
   ignoreGhsas:
