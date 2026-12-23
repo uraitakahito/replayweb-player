@@ -84,8 +84,8 @@ overrides:
 #     の経路で入っている。配っている sw.js は、上流 (replayweb.page v2.5.0) の yarn.lock が固定した
 #     wabac.js 2.27.1・parse5 7.1.2 で build されている。
 #
-#     **これは決まりの外の除外。届かない勧告ではない。** wabac は再生の時、撮った頁の HTML を service
-#     worker の中で parse5 (parse5-html-rewriting-stream) で書き換える (src/rewrite/html.ts)。撮った頁に
+#     **これは決まりの外の除外。届かない勧告ではない。** wabac は再生の時、撮ったページの HTML を service
+#     worker の中で parse5 (parse5-html-rewriting-stream) で書き換える (src/rewrite/html.ts)。撮ったページに
 #     U+DC00 U+DC00 が在れば、その書き換えで RangeError が投げられうる (落ちた後に再生がどう見えるかは
 #     確かめていない)。直る道が無く、audit を赤のままにすると他の勧告が見えなくなるので、Product Manager
 #     が 2026-12-23 に除外と決めた (t-uray)。

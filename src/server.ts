@@ -3,7 +3,7 @@
  * (HTTP/2 と HTTP/1.1) も待つ。どちらも同じ道筋で答える:
  *
  *   /wacz/<鍵>          保管庫へ中継 (proxy.ts)
- *   /q/<置き場>/pages    合本の頁の問い (pages-query.ts)
+ *   /q/<置き場>/pages    合本のページの問い (pages-query.ts)
  *   / ほか 6 つ          ReplayWeb.page と image が焼いた物 (static.ts)
  *   それ以外            404
  *
