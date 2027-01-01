@@ -66,6 +66,14 @@ overrides:
 #     (moderate)。lockfile は 5.12.1 だが、配っている sw.js は 5.12.0 で build されている。脆弱な読み取りに入るのは
 #     XMLValidator.validate() を呼んだときと、XMLParser.parse() の 2 つ目の引数で検証を求めたときだけで、wabac は
 #     `parser.parse(text)` と引数 1 つで呼ぶ (src/rewrite/rewriteVideo.ts。2026-12-24 に wabac 2.28.3 の src で確かめた)。
+#
+#   GHSA-2xrw-5p2q-h55j — js-yaml 4.3.3 未満の load() が、列を鍵にした mapping で同じ alias を並べた文書に、入力の
+#     大きさの 2 乗の CPU とメモリを使う (high)。lockfile は 4.3.3 (CAPTURE-621) だが、配っている sw.js は
+#     4.3.2 で build されている (wabac.js v2.28.3 の yarn.lock)。**当たる code は、配る sw.js に入っている。** wabac は、
+#     古い形式 (WACZ 0.1.0) の WACZ を開く時に、中の YAML を `yaml.load(text)` で読む (src/wacz/waczimporter.ts の
+#     loadOldPackageYAML。2027-01-02 に wabac 2.28.3 の src で確かめた)。細工した WACZ を開くと、見る人のブラウザの
+#     service worker が止まりうる。外す条件: replaywebpage が、js-yaml 4.3.3 以上の wabac を束ねたバージョンを出し、それに
+#     上げたとき (確かめる命令は上の parse5 と同じ形で `grep -A1 '^"js-yaml@npm:^4'`)。
 auditConfig:
   ignoreGhsas:
     - GHSA-wp8c-jm64-5g84
