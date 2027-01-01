@@ -5,7 +5,7 @@
 の組で、WACZ（Web Archive Collection Zipped。撮ったページの通信を詰めた zip）と同じ保管庫に置く。
 
 - 書くのは [capture-ledger](https://github.com/uraitakahito/capture-ledger)（クロールの記録。クロールの段ごとに
-  新しい版を書く）。
+  新しいバージョンを書く）。
 - 読むのは replayweb-player（改変していない ReplayWeb.page）と、[capture-player](https://github.com/uraitakahito/capture-player)（ReplayWeb.page を改変した Web Capture のビューア。この repo の server を写して持ち、同じ約束で答える）。
 - 正規化の試験の例は [`test/vectors/canonical-url.json`](../test/vectors/canonical-url.json)。capture-ledger は写しを持ち、
   同じ例で同じ式を縛る。
@@ -22,12 +22,12 @@ https://<replayweb-player>/?source=/wacz/<置き場>/replay.json
 
 ## 置き場
 
-- 合本の置き場（以下 `<置き場>`）は `org/<orgId>/crawls/<crawlId>/r<版>`。WACZ と同じ bucket に置く。
+- 合本の置き場（以下 `<置き場>`）は `org/<orgId>/crawls/<crawlId>/r<バージョン>`。WACZ と同じ bucket に置く。
 - 中身は `<置き場>/replay.json` と `<置き場>/pages.json`（どちらも `application/json`）。
-- **一度書いた版は書き換えない。** 合本を作り直すときは、新しい版の置き場に書く。replayweb-player は、
+- **一度書いたバージョンは書き換えない。** 合本を作り直すときは、新しいバージョンの置き場に書く。replayweb-player は、
   読んだ `pages.json` を新しさを確かめずに手元に置く。
-- 版は 1 から始まる整数（クロールごと）。capture-ledger が払い出し、指す版は前へだけ進む。
-- 終わったクロール（succeeded・failed）の版には、capture-ledger が署名した `<置き場>/replay-digest.json`
+- バージョンは 1 から始まる整数（クロールごと）。capture-ledger が払い出し、指すバージョンは前へだけ進む。
+- 終わったクロール（succeeded・failed）のバージョンには、capture-ledger が署名した `<置き場>/replay-digest.json`
   （`{path: "replay.json", hash, signedData}`。WACZ の `datapackage-digest.json` と同じ形）が在りうる。
   replayweb-player は読まない。何を証すかと検め方は、
   [capture-ledger](https://github.com/uraitakahito/capture-ledger) の docs（archive-ledger の「合本の署名」）に在る。
@@ -131,7 +131,7 @@ replayweb-player だけが読む。
 }
 ```
 
-- `version` は `1`。ほかの版は読まない（`/q/` が 502 で答える）。
+- `version` は `1`。ほかのバージョンは読まない（`/q/` が 502 で答える）。
 - 1 行 = WACZ の `pages/pages.jsonl` の 1 行（先頭の `{"format":…}` の行は除く）。`url`・`ts`・`title`・
   `stage` はそのまま写す（無ければ `null`）。`filename` は `resources[].name`。`depth` はクロールの段の深さ。
 - `id` もそのまま写す。ただし行に無ければ、書き手（capture-ledger）が `<filename>#<pages.jsonl の中で何番目のページの行か（0 から）>`
@@ -212,17 +212,17 @@ server は保管庫の `<置き場>/pages.json`（`S3_BUCKET_URL` ＋ `/` ＋ `<
 
 **誤り**（本文は `{"error": "<理由>"}`）
 
-| status | とき                                                                                                                                                                                     |
-| ------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| 400    | `<置き場>` の形が `org/<orgId>/crawls/<crawlId>/r<版>` でない（版は先頭が 0 でない整数）・`.` か `..` の区切りを含む・百分率の符号が壊れている・`page`・`pageSize` が 1 以上の整数でない |
-| 404    | 保管庫に `<置き場>/pages.json` が無い（保管庫の 404）。`/q/` の後ろが `<置き場>/pages` の形でない                                                                                        |
-| 405    | GET と HEAD のほか                                                                                                                                                                       |
-| 502    | 保管庫に届かない・404 のほかの status で断られた・`pages.json` が形 v1 でない                                                                                                            |
-| 504    | 保管庫が答えないまま時間が切れた                                                                                                                                                         |
+| status | とき                                                                                                                                                                                                     |
+| ------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 400    | `<置き場>` の形が `org/<orgId>/crawls/<crawlId>/r<バージョン>` でない（バージョンは先頭が 0 でない整数）・`.` か `..` の区切りを含む・百分率の符号が壊れている・`page`・`pageSize` が 1 以上の整数でない |
+| 404    | 保管庫に `<置き場>/pages.json` が無い（保管庫の 404）。`/q/` の後ろが `<置き場>/pages` の形でない                                                                                                        |
+| 405    | GET と HEAD のほか                                                                                                                                                                                       |
+| 502    | 保管庫に届かない・404 のほかの status で断られた・`pages.json` が形 v1 でない                                                                                                                            |
+| 504    | 保管庫が答えないまま時間が切れた                                                                                                                                                                         |
 
 **手元に置く**
 
-読んだ `pages.json` は、置き場ごとに数で上限を決めて手元に置く（使っていない物から捨てる）。版の置き場は
+読んだ `pages.json` は、置き場ごとに数で上限を決めて手元に置く（使っていない物から捨てる）。バージョンの置き場は
 書き換えない約束なので、新しさは確かめない。同じ置き場への問いが同時に来ても、保管庫へは 1 本しか
 読みに行かない。読めなかった結果（404 など）は置かない —— 書かれる前に問われただけかもしれない。
 
